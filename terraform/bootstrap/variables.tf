@@ -1,0 +1,33 @@
+variable "region" {
+  description = "AWS region for all resources."
+  type        = string
+  default     = "us-east-1"
+}
+
+variable "github_owner" {
+  description = "GitHub user or organization that owns the repository (used to scope the OIDC trust)."
+  type        = string
+}
+
+variable "github_repo" {
+  description = "GitHub repository name allowed to assume the CI role."
+  type        = string
+  default     = "eks-devsecops-platform"
+}
+
+variable "alert_email" {
+  description = "Email address that receives AWS Budget alerts."
+  type        = string
+}
+
+variable "monthly_budget_usd" {
+  description = "Monthly cost alert threshold in USD."
+  type        = number
+  default     = 20
+}
+
+variable "ecr_repository_name" {
+  description = "Name of the ECR repository for the application image."
+  type        = string
+  default     = "eks-devsecops-platform"
+}
