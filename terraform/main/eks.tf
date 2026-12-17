@@ -24,6 +24,8 @@ module "eks" {
     }
     coredns    = {}
     kube-proxy = {}
+    # Supplies CPU/memory metrics to the HPA (without it the HPA shows <unknown> and never scales).
+    metrics-server = {}
   }
 
   eks_managed_node_groups = {

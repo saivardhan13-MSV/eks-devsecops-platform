@@ -21,7 +21,7 @@ nat_count="$(aws ec2 describe-nat-gateways --region "$REGION" \
 echo "NAT gateways:       $nat_count"
 [ "$nat_count" = "0" ] || billable=1
 
-lb_count="$(k8s_load_balancer_count)"
+lb_count="$(k8s_load_balancer_count "$(project_vpc_id)")"
 echo "Load balancers:     $lb_count"
 [ "$lb_count" = "0" ] || billable=1
 

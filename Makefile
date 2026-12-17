@@ -26,8 +26,9 @@ down: ## Destroy everything `up` created (keeps bootstrap)
 status: ## Show whether any billable resources are running
 	bash scripts/status.sh
 
-test: ## Run the app's unit tests
+test: ## Run the app's unit tests and the script tests
 	cd app && $(PYTHON) -m pytest -q
+	bash scripts/tests/test_common.sh
 
 lint: ## Lint app, Terraform and shell scripts
 	cd app && $(PYTHON) -m ruff check . && $(PYTHON) -m ruff format --check .

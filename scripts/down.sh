@@ -18,9 +18,10 @@ if aws eks describe-cluster --region "$REGION" --name "$CLUSTER_NAME" >/dev/null
   kubectl -n app delete ingress --all --ignore-not-found --wait=true --timeout=5m || true
 
   log "2/4 Waiting for Kubernetes-created load balancers to be deleted (up to 10 minutes)"
+  vpc_id="$(project_vpc_id)"
   remaining=""
   for _ in $(seq 1 60); do
-    remaining="$(k8s_load_balancer_count)"
+    remaining="$(k8s_load_balancer_count "$vpc_id")"
     [ "$remaining" = "0" ] && break
     echo "  $remaining load balancer(s) still deleting..."
     sleep 10

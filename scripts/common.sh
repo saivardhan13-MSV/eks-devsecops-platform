@@ -37,10 +37,19 @@ tf_main_init() {
     -backend-config="bucket=$(state_bucket)" >/dev/null
 }
 
-# Count ALBs/NLBs that the AWS Load Balancer Controller created for this cluster.
+# Count load balancers in the cluster's VPC. Uses the ELB API directly (strongly consistent);
+# the Resource Groups Tagging API can keep listing a deleted ALB for minutes.
+# Usage: k8s_load_balancer_count <vpc-id>   (empty VPC id -> 0, nothing to check)
 k8s_load_balancer_count() {
-  aws resourcegroupstaggingapi get-resources --region "$REGION" \
-    --resource-type-filters elasticloadbalancing:loadbalancer \
-    --tag-filters "Key=elbv2.k8s.aws/cluster,Values=$CLUSTER_NAME" \
-    --query 'length(ResourceTagMappingList)' --output text
+  local vpc_id="${1:-}"
+  if [ -z "$vpc_id" ]; then echo 0; return; fi
+  aws elbv2 describe-load-balancers --region "$REGION" \
+    --query "length(LoadBalancers[?VpcId=='${vpc_id}'])" --output text
+}
+
+# VPC id of the on-demand environment, found by tag (empty if it does not exist).
+project_vpc_id() {
+  aws ec2 describe-vpcs --region "$REGION" \
+    --filters "Name=tag:Project,Values=$PROJECT_TAG" "Name=tag:Name,Values=$CLUSTER_NAME" \
+    --query 'Vpcs[0].VpcId' --output text | sed 's/^None$//'
 }

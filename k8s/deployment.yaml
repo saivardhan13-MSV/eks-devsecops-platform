@@ -5,7 +5,8 @@ metadata:
   labels:
     app.kubernetes.io/name: eks-devsecops-platform
 spec:
-  replicas: 2
+  # No `replicas` here on purpose: the HPA owns the replica count. Setting it would make
+  # Argo CD's self-heal reset every scale-out back to this number.
   revisionHistoryLimit: 5
   selector:
     matchLabels:

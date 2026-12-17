@@ -18,11 +18,16 @@ jobs:
     name: kubeconform + helm template
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install kubeconform
         run: |
           curl -sSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
             | tar -xz -C /usr/local/bin kubeconform
+      - name: Guard - HPA owns replicas (Deployment must not set spec.replicas)
+        run: |
+          if kubectl kustomize k8s | yq -e 'select(.kind == "Deployment") | .spec | has("replicas")' >/dev/null 2>&1; then
+            echo "::error::Deployment sets spec.replicas; Argo CD self-heal would fight the HPA"; exit 1
+          fi
       - name: Validate app manifests (rendered by kustomize)
         run: |
           kubectl kustomize k8s | kubeconform -strict -summary \
@@ -34,7 +39,7 @@ jobs:
             -schema-location default \
             -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
             argocd/application.yaml monitoring/dashboard-configmap.yaml
-      - uses: azure/setup-helm@v4
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
       - name: Render monitoring chart with our values
         run: |
           helm repo add prometheus-community https://prometheus-community.github.io/helm-charts

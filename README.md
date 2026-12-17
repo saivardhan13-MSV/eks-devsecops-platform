@@ -112,6 +112,8 @@ scripts/                up.sh / down.sh / status.sh (called by the Makefile)
 
 Also allow Actions to push the tag-bump commit: Settings → Actions → General → Workflow permissions → **Read and write**.
 
+**SonarCloud:** in your SonarCloud project, go to Administration → Analysis Method and **turn off Automatic Analysis**. The pipeline runs the analysis itself; with both enabled, the CI scan fails.
+
 > No `make` on Windows? Every target is a plain script: `bash scripts/up.sh`, `bash scripts/down.sh`, `bash scripts/status.sh`.
 
 ## 🛠 Step 1: Bootstrap AWS (once)
