@@ -18,5 +18,4 @@ coverage.xml
 
 # Local
 .env
-.superpowers/
 kubeconfig*
