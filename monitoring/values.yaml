@@ -1,0 +1,28 @@
+# Helm values for prometheus-community/kube-prometheus-stack.
+# Tuned for a short-lived demo cluster: no persistent volumes, 1 day of metrics.
+
+alertmanager:
+  enabled: false
+
+grafana:
+  enabled: true
+  # Get the generated password with:
+  #   kubectl -n monitoring get secret kube-prometheus-stack-grafana -o jsonpath='{.data.admin-password}' | base64 -d
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      searchNamespace: ALL
+  persistence:
+    enabled: false
+
+prometheus:
+  prometheusSpec:
+    retention: 1d
+    # Pick up ServiceMonitors from every namespace, not only ones labelled for this Helm release.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
