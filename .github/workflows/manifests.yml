@@ -1,0 +1,43 @@
+name: Kubernetes manifests - validate
+
+on:
+  push:
+    branches: [main]
+    paths: ["k8s/**", "argocd/**", "monitoring/**", ".github/workflows/manifests.yml"]
+  pull_request:
+    paths: ["k8s/**", "argocd/**", "monitoring/**", ".github/workflows/manifests.yml"]
+
+permissions:
+  contents: read
+
+env:
+  KUBECONFORM_VERSION: v0.6.7
+
+jobs:
+  validate:
+    name: kubeconform + helm template
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install kubeconform
+        run: |
+          curl -sSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
+            | tar -xz -C /usr/local/bin kubeconform
+      - name: Validate app manifests (rendered by kustomize)
+        run: |
+          kubectl kustomize k8s | kubeconform -strict -summary \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
+      - name: Validate Argo CD Application and dashboard ConfigMap
+        run: |
+          kubeconform -strict -summary \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            argocd/application.yaml monitoring/dashboard-configmap.yaml
+      - uses: azure/setup-helm@v4
+      - name: Render monitoring chart with our values
+        run: |
+          helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+          version=$(grep -oP 'KPS_CHART_VERSION="\K[^"]+' scripts/common.sh)
+          helm template kube-prometheus-stack prometheus-community/kube-prometheus-stack \
+            --version "$version" -n monitoring -f monitoring/values.yaml > /dev/null
