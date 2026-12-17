@@ -1,0 +1,16 @@
+# Tells Prometheus (kube-prometheus-stack) to scrape the app's /metrics endpoint.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: eks-devsecops-platform
+  labels:
+    app.kubernetes.io/name: eks-devsecops-platform
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: eks-devsecops-platform
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

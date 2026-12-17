@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: app
+
+resources:
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - hpa.yaml
+  - servicemonitor.yaml
+
+# CI updates this block on every merge to main:
+#   kustomize edit set image app=<ECR_REPOSITORY_URL>:<git-sha>
+# Argo CD notices the commit and rolls the Deployment out.
+images:
+  - name: app
+    newName: 000000000000.dkr.ecr.us-east-1.amazonaws.com/eks-devsecops-platform
+    newTag: replaced-by-ci

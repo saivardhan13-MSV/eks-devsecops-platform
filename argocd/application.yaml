@@ -1,0 +1,25 @@
+# Argo CD watches k8s/ on main and keeps the cluster in sync with it (GitOps).
+# GITHUB_OWNER / GITHUB_REPO are substituted by scripts/up.sh.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: eks-devsecops-platform
+  namespace: argocd
+  finalizers:
+    # Deleting this Application also deletes everything it deployed (used by `make down`).
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/GITHUB_OWNER/GITHUB_REPO.git
+    targetRevision: main
+    path: k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: app
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

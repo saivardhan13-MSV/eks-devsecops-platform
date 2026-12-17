@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: eks-devsecops-platform
+  labels:
+    app.kubernetes.io/name: eks-devsecops-platform
+  annotations:
+    # Provisioned by the AWS Load Balancer Controller as an internet-facing ALB.
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: eks-devsecops-platform
+                port:
+                  name: http
