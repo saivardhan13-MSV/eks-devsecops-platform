@@ -31,3 +31,9 @@ variable "ecr_repository_name" {
   type        = string
   default     = "eks-devsecops-platform"
 }
+
+variable "create_github_oidc_provider" {
+  description = "Create the GitHub Actions OIDC provider. Set false if the account already has one (only one is allowed per account)."
+  type        = bool
+  default     = true
+}

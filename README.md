@@ -125,6 +125,11 @@ make bootstrap
 
 Creates the Terraform state bucket, the GitHub OIDC provider and role, the ECR repository and a $20/month budget alert. Copy the printed values into the GitHub repository variables above.
 
+- **Account already has a GitHub OIDC provider?** AWS allows only one, so set `create_github_oidc_provider = false` in `terraform.tfvars` and the existing one is reused.
+- **Budget scope:** the alert counts only resources tagged `Project=eks-devsecops-platform`. Activate the tag once; it appears in Billing a few hours after the first tagged resource exists:
+  `aws ce update-cost-allocation-tags-status --cost-allocation-tags-status TagKey=Project,Status=Active`
+- Bootstrap uses local state, because it creates the bucket everything else uses. Keep a backup of `terraform/bootstrap/terraform.tfstate`.
+
 ![bootstrap output](docs/screenshots/01-bootstrap.png)
 
 ## 🔁 Step 2: CI pipeline

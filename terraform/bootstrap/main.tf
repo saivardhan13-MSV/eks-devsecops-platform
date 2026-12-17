@@ -92,9 +92,21 @@ resource "aws_ecr_lifecycle_policy" "app" {
 # -----------------------------------------------------------------------------
 # GitHub Actions -> AWS via OIDC (no long-lived access keys anywhere)
 # -----------------------------------------------------------------------------
+# An AWS account can hold only one provider for this URL. Create it, or reuse an existing one
+# (set create_github_oidc_provider = false when another project already created it).
 resource "aws_iam_openid_connect_provider" "github" {
+  count          = var.create_github_oidc_provider ? 1 : 0
   url            = "https://token.actions.githubusercontent.com"
   client_id_list = ["sts.amazonaws.com"]
+}
+
+data "aws_iam_openid_connect_provider" "github" {
+  count = var.create_github_oidc_provider ? 0 : 1
+  url   = "https://token.actions.githubusercontent.com"
+}
+
+locals {
+  github_oidc_provider_arn = var.create_github_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : data.aws_iam_openid_connect_provider.github[0].arn
 }
 
 data "aws_iam_policy_document" "github_trust" {
@@ -103,7 +115,7 @@ data "aws_iam_policy_document" "github_trust" {
 
     principals {
       type        = "Federated"
-      identifiers = [aws_iam_openid_connect_provider.github.arn]
+      identifiers = [local.github_oidc_provider_arn]
     }
 
     condition {
@@ -183,6 +195,14 @@ resource "aws_budgets_budget" "monthly" {
   limit_amount = tostring(var.monthly_budget_usd)
   limit_unit   = "USD"
   time_unit    = "MONTHLY"
+
+  # Only this project's spend (resources carry Project=eks-devsecops-platform via default_tags),
+  # so other workloads in the same account do not trigger alerts.
+  # The "Project" tag must be activated once as a cost allocation tag (see README).
+  cost_filter {
+    name   = "TagKeyValue"
+    values = ["user:Project$eks-devsecops-platform"]
+  }
 
   notification {
     comparison_operator        = "GREATER_THAN"
