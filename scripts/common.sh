@@ -27,14 +27,19 @@ tf_approve_flag() {
   if [ "${AUTO_APPROVE:-0}" = "1" ]; then echo "-auto-approve"; fi
 }
 
+# Reads bootstrap's local state. TF_DATA_DIR is cleared so a value meant for the main layer
+# (e.g. a short path to dodge Windows path limits) doesn't redirect this read.
 state_bucket() {
-  terraform -chdir="$ROOT_DIR/terraform/bootstrap" output -raw state_bucket_name 2>/dev/null \
+  TF_DATA_DIR="" terraform -chdir="$ROOT_DIR/terraform/bootstrap" output -raw state_bucket_name 2>/dev/null \
     || die "bootstrap outputs not found - run 'make bootstrap' first"
 }
 
 tf_main_init() {
+  local bucket
+  # Assign separately: a failing $(...) inside an argument list would not stop the script.
+  bucket="$(state_bucket)" || exit 1
   terraform -chdir="$ROOT_DIR/terraform/main" init -input=false -reconfigure \
-    -backend-config="bucket=$(state_bucket)" >/dev/null
+    -backend-config="bucket=${bucket}" >/dev/null
 }
 
 # Count load balancers in the cluster's VPC. Uses the ELB API directly (strongly consistent);
