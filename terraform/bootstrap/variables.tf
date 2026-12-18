@@ -15,6 +15,18 @@ variable "github_repo" {
   default     = "eks-devsecops-platform"
 }
 
+variable "github_owner_id" {
+  description = "Numeric GitHub owner ID, pinned in the OIDC subject (gh api users/<owner> --jq .id). Null matches any ID."
+  type        = string
+  default     = null
+}
+
+variable "github_repo_id" {
+  description = "Numeric GitHub repository ID, pinned in the OIDC subject (gh api repos/<owner>/<repo> --jq .id). Null matches any ID."
+  type        = string
+  default     = null
+}
+
 variable "alert_email" {
   description = "Email address that receives AWS Budget alerts."
   type        = string

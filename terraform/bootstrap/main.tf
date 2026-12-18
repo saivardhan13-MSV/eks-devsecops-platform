@@ -109,6 +109,15 @@ locals {
   github_oidc_provider_arn = var.create_github_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : data.aws_iam_openid_connect_provider.github[0].arn
 }
 
+locals {
+  github_owner_ref = var.github_owner_id == null ? "${var.github_owner}@*" : "${var.github_owner}@${var.github_owner_id}"
+  github_repo_ref  = var.github_repo_id == null ? "${var.github_repo}@*" : "${var.github_repo}@${var.github_repo_id}"
+  github_subjects = [
+    "repo:${var.github_owner}/${var.github_repo}:*",
+    "repo:${local.github_owner_ref}/${local.github_repo_ref}:*",
+  ]
+}
+
 data "aws_iam_policy_document" "github_trust" {
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity"]
@@ -124,11 +133,14 @@ data "aws_iam_policy_document" "github_trust" {
       values   = ["sts.amazonaws.com"]
     }
 
-    # Only workflows from THIS repository may assume the role.
+    # Only workflows from THIS repository may assume the role. GitHub's
+    # subject claim now carries immutable IDs (repo:owner@<id>/repo@<id>:...);
+    # pinning them means a deleted-and-recreated repo with the same name can't
+    # reuse this role. The plain name format is kept for older tokens.
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_owner}/${var.github_repo}:*"]
+      values   = local.github_subjects
     }
   }
 }

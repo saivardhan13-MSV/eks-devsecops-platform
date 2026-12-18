@@ -1,6 +1,8 @@
 # Copy to terraform.tfvars (git-ignored) and fill in.
 github_owner = "your-github-username"
 github_repo  = "eks-devsecops-platform"
+# github_owner_id = "12345678"    # gh api users/<owner> --jq .id   (pins the OIDC subject)
+# github_repo_id  = "987654321"   # gh api repos/<owner>/<repo> --jq .id
 alert_email  = "you@example.com"
 # monthly_budget_usd = 20
 # region             = "us-east-1"

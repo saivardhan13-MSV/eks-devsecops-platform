@@ -217,5 +217,6 @@ Next steps for a real production setup:
 ## 🧯 Troubleshooting
 
 - **`terraform init` fails on Windows with `'$GIT_DIR' too big` / path errors**: the module download hits Windows' path length limit. Run `git config --global core.longpaths true`, or set `TF_DATA_DIR` to a short path such as `C:\tfdata`.
+- **CI fails at "Configure AWS credentials" with `Not authorized to perform sts:AssumeRoleWithWebIdentity`**: check the subject GitHub sent in CloudTrail (`AssumeRoleWithWebIdentity` events). GitHub's subject now includes immutable IDs (`repo:owner@<id>/repo@<id>:ref:...`). Set `github_owner_id` and `github_repo_id` in `terraform.tfvars` and re-apply bootstrap.
 - **Ingress has no address**: `kubectl -n kube-system logs deploy/aws-load-balancer-controller`. It usually means a subnet tag or IAM issue.
 - **`make down` waits on load balancers**: let it finish; if it times out, delete the ALB in the EC2 console and rerun.
