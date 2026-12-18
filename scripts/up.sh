@@ -65,10 +65,12 @@ for _ in $(seq 1 60); do
   sleep 5
 done
 
+if [ -n "$host" ]; then app_url="http://$host"; else app_url="(ALB still provisioning: kubectl -n app get ingress)"; fi
+
 cat <<EOF
 
 Environment is up.
-  App:        ${host:+http://$host}${host:-"(ALB still provisioning: kubectl -n app get ingress)"}
+  App:        ${app_url}
   Argo CD:    kubectl -n argocd port-forward svc/argocd-server 8080:443   -> https://localhost:8080
               user: admin  password: kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d
   Grafana:    kubectl -n monitoring port-forward svc/kube-prometheus-stack-grafana 3000:80 -> http://localhost:3000

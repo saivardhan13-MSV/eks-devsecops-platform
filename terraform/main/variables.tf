@@ -23,7 +23,7 @@ variable "vpc_cidr" {
 }
 
 variable "node_instance_type" {
-  description = "EC2 instance type for the managed node group."
+  description = "EC2 instance type for the managed node group. c7i-flex.large (2 vCPU, 4 GiB) also works on AWS Free plan accounts, which reject t3.medium."
   type        = string
-  default     = "t3.medium"
+  default     = "c7i-flex.large"
 }

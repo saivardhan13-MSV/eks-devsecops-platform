@@ -89,7 +89,7 @@ scripts/                up.sh / down.sh / status.sh (called by the Makefile)
 | GitHub OIDC instead of access keys | No long-lived AWS credentials exist; the role trusts only this repository. |
 | Argo CD (pull) instead of `kubectl apply` from CI (push) | The cluster needs no inbound access from CI; Git is the single source of truth; drift is self-healed. |
 | Security scans actually fail the build | Trivy and Checkov use `exit-code 1` on HIGH/CRITICAL; SonarCloud waits for the quality gate. |
-| Single NAT gateway, 2 × t3.medium nodes | Keeps a full demo run in the single-digit dollars. Production would use one NAT per AZ. |
+| Single NAT gateway, 2 × c7i-flex.large nodes | Keeps a full demo run in the single-digit dollars. Production would use one NAT per AZ. |
 | EKS Pod Identity for the LB controller | Pod-level IAM, no node-wide permissions, no IRSA annotations. |
 
 ## ✅ Prerequisites
